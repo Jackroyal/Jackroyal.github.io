@@ -1,11 +1,12 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>DuerOS on 搁浅St的blog</title><link>https://blog.huirongis.me/tags/dueros/</link><description>Recent content in DuerOS on 搁浅St的blog</description><generator>Hugo -- gohugo.io</generator><language>zh-CN</language><lastBuildDate>Mon, 23 Nov 2026 15:18:57 +0000</lastBuildDate><atom:link href="https://blog.huirongis.me/tags/dueros/index.xml" rel="self" type="application/rss+xml"/><item><title>xiaodu bridge 使用说明：把 Home Assistant 设备接进小度</title><link>https://blog.huirongis.me/post/xiaodu-bridge-connect-home-assistant-devices/</link><pubDate>Mon, 31 Aug 2026 23:40:00 +0800</pubDate><guid>https://blog.huirongis.me/post/xiaodu-bridge-connect-home-assistant-devices/</guid><description>&lt;p&gt;&lt;code&gt;xiaodu_bridge&lt;/code&gt; 是一个 Home Assistant 自定义集成。它把 HA 里已经接好的设备重新组织成 DuerOS 语义设备，再交给小度音箱和小度 App 发现、查询和控制。商店里的名字是 &lt;code&gt;xiaodu bridge&lt;/code&gt;，集成 domain 是 &lt;code&gt;xiaodu_bridge&lt;/code&gt;。&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>DuerOS on 搁浅St的blog</title><link>https://blog.huirongis.me/tags/dueros/</link><description>Recent content in DuerOS on 搁浅St的blog</description><generator>Hugo -- gohugo.io</generator><language>zh-CN</language><lastBuildDate>Mon, 07 Dec 2026 15:29:21 +0000</lastBuildDate><atom:link href="https://blog.huirongis.me/tags/dueros/index.xml" rel="self" type="application/rss+xml"/><item><title>xiaodu bridge 使用说明：把 Home Assistant 设备接进小度</title><link>https://blog.huirongis.me/post/xiaodu-bridge-connect-home-assistant-devices/</link><pubDate>Mon, 31 Aug 2026 23:40:00 +0800</pubDate><guid>https://blog.huirongis.me/post/xiaodu-bridge-connect-home-assistant-devices/</guid><description>&lt;p&gt;&lt;code&gt;xiaodu_bridge&lt;/code&gt; 是一个 Home Assistant 自定义集成。它把 HA 里已经接好的设备重新组织成 DuerOS 语义设备，再交给小度音箱和小度 App 发现、查询和控制。商店里的名字是 &lt;code&gt;xiaodu bridge&lt;/code&gt;，集成 domain 是 &lt;code&gt;xiaodu_bridge&lt;/code&gt;。&lt;/p&gt;
 &lt;p&gt;它不是把 HA 实体一对一转成小度设备，而是有一个桥接层：一台浴霸可以把照明、取暖、换气等多个 HA 实体聚合成一台浴霸；一个房间也能从 HA 区域同步成小度房间分组。小度发来的控制请求先进入这个桥接层，再由它调用 HA 的实体服务。&lt;/p&gt;
 &lt;p&gt;整体链路是：&lt;/p&gt;
-&lt;pre tabindex="0"&gt;&lt;code class="language-mermaid" data-lang="mermaid"&gt;flowchart TB
+&lt;pre class="mermaid" style="background:transparent;text-align:center;"&gt;
+flowchart TB
 subgraph home[&amp;#34;家里&amp;#34;]
 direction TB
 devices[&amp;#34;米家 / Zigbee / 蓝牙 / Matter&amp;#34;]
-ha[&amp;#34;Home Assistant&amp;lt;br/&amp;gt;实体 + 区域 + 能力&amp;#34;]
+ha[&amp;#34;Home Assistant&amp;lt;br/&amp;gt;实体 &amp;#43; 区域 &amp;#43; 能力&amp;#34;]
 bridge[&amp;#34;xiaodu bridge&amp;lt;br/&amp;gt;DuerOS 语义设备模型&amp;#34;]
 entry[&amp;#34;公网入口&amp;lt;br/&amp;gt;域名 / DDNS / NGINX&amp;#34;]
 end
@@ -20,17 +21,20 @@ bridge --&amp;gt;|&amp;#34;发现 / 控制 / 查询&amp;#34;| ha
 bridge --&amp;gt;|&amp;#34;Change Report&amp;#34;| cloud
 cloud --&amp;gt; speaker
 cloud --&amp;gt; app
-&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;整套配置从 HA 侧往小度侧推，一次走完大致是：&lt;/p&gt;
-&lt;pre tabindex="0"&gt;&lt;code class="language-mermaid" data-lang="mermaid"&gt;flowchart TD
+&lt;/pre&gt;
+&lt;p&gt;整套配置从 HA 侧往小度侧推，一次走完大致是：&lt;/p&gt;
+&lt;pre class="mermaid" style="background:transparent;text-align:center;"&gt;
+flowchart TD
 a[&amp;#34;设备接进 HA&amp;lt;br/&amp;gt;改名字 / 分区域&amp;#34;]
 b[&amp;#34;安装 xiaodu bridge&amp;lt;br/&amp;gt;HACS 或手动&amp;#34;]
-c[&amp;#34;配置公网 HTTPS 入口&amp;lt;br/&amp;gt;DDNS + 证书 + 反向代理&amp;#34;]
+c[&amp;#34;配置公网 HTTPS 入口&amp;lt;br/&amp;gt;DDNS &amp;#43; 证书 &amp;#43; 反向代理&amp;#34;]
 d[&amp;#34;小度后台创建智能家居技能&amp;#34;]
 e[&amp;#34;HA 里配置 Client / botId / Callback&amp;#34;]
 f[&amp;#34;选择暴露设备和能力&amp;lt;br/&amp;gt;开启 sync_areas&amp;#34;]
-g[&amp;#34;小度发现设备&amp;lt;br/&amp;gt;模拟测试 + 语音测试&amp;#34;]
+g[&amp;#34;小度发现设备&amp;lt;br/&amp;gt;模拟测试 &amp;#43; 语音测试&amp;#34;]
 a --&amp;gt; b --&amp;gt; c --&amp;gt; d --&amp;gt; e --&amp;gt; f --&amp;gt; g
-&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;仓库地址：&lt;a class="link" href="https://github.com/Jackroyal/xiaodu-bridge" target="_blank" rel="noopener"
+&lt;/pre&gt;
+&lt;p&gt;仓库地址：&lt;a class="link" href="https://github.com/Jackroyal/xiaodu-bridge" target="_blank" rel="noopener"
 &gt;https://github.com/Jackroyal/xiaodu-bridge&lt;/a&gt;&lt;/p&gt;
 &lt;h1 id="准备设备"&gt;准备设备
 &lt;/h1&gt;&lt;p&gt;装桥接之前，先把设备名字和房间理好。&lt;/p&gt;
@@ -182,7 +186,8 @@ loading="lazy"
 alt="小度后台配置服务：授权地址、Token 地址、WebService 的填法"
 &gt;&lt;/p&gt;
 &lt;p&gt;授权和设备发现的过程是：&lt;/p&gt;
-&lt;pre tabindex="0"&gt;&lt;code class="language-mermaid" data-lang="mermaid"&gt;sequenceDiagram
+&lt;pre class="mermaid" style="background:transparent;text-align:center;"&gt;
+sequenceDiagram
 autonumber
 participant U as 用户 / 浏览器
 participant D as 小度云端
@@ -199,7 +204,8 @@ X-&amp;gt;&amp;gt;H: 读取已选实体、区域和能力
 H--&amp;gt;&amp;gt;X: 返回实体状态
 X--&amp;gt;&amp;gt;D: 返回 DuerOS 语义设备
 D--&amp;gt;&amp;gt;U: 展示可控制设备
-&lt;/code&gt;&lt;/pre&gt;&lt;p&gt;两个容易搞混的点：&lt;/p&gt;
+&lt;/pre&gt;
+&lt;p&gt;两个容易搞混的点：&lt;/p&gt;
 &lt;div class="highlight"&gt;&lt;pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;1. Client_Id 和 ClientSecret 是自己定义的，不是百度分配的，两边配一致就行。
 &lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; Secret 用长随机串，别用 123456 这种。
 &lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;2. 回调地址不是你的 HA 地址，是小度平台生成的那个，填回 HA 集成里时要原样照抄。
